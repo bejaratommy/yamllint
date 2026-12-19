@@ -1738,6 +1738,18 @@ class ScalarIndentationTestCase(RuleTestCase):
                    '        printf("foo");\n'
                    '    }\n', conf)
 
+    def test_check_multi_line_first_line_only(self):
+        conf = ('indentation: {spaces: 2,\n'
+                '              check-multi-line-strings: first-line-only}\n'
+                'document-start: disable\n')
+        self.check('code: |\n'
+                   '  if ready:\n'
+                   '    run()\n', conf)
+        self.check('code: >\n'
+                   '\n'
+                   '   if ready:\n'
+                   '     run()\n', conf, problem=(3, 4))
+
     def test_check_multi_line_plain(self):
         conf = ('indentation: {spaces: consistent,\n'
                 '              check-multi-line-strings: true}\n'
