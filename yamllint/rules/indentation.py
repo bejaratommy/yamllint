@@ -29,7 +29,9 @@ Use this rule to control the indentation.
   all block sequences to be indented, or none to be. ``whatever`` means either
   indenting or not indenting individual block sequences is OK.
 * ``check-multi-line-strings`` defines whether to lint indentation in
-  multi-line strings. Set to ``true`` to enable, ``false`` to disable.
+  multi-line strings. Set to ``true`` to check all lines, ``false`` to disable,
+  or ``first-line-only`` to check only the first non-empty line after the
+  opening line. This allows embedded scripts to use their own indentation.
 
 .. rubric:: Default values (when enabled)
 
@@ -208,7 +210,7 @@ ID = 'indentation'
 TYPE = 'token'
 CONF = {'spaces': (int, 'consistent'),
         'indent-sequences': (bool, 'whatever', 'consistent'),
-        'check-multi-line-strings': bool}
+        'check-multi-line-strings': (bool, 'first-line-only')}
 DEFAULT = {'spaces': 'consistent',
            'indent-sequences': True,
            'check-multi-line-strings': False}
@@ -304,6 +306,9 @@ def check_scalar_indentation(conf, token, context):
             yield LintProblem(line_no, indent + 1,
                               f'wrong indentation: expected {expected_indent} '
                               f'but found {indent}')
+
+        if conf['check-multi-line-strings'] == 'first-line-only':
+            break
 
 
 def _check(conf, token, prev, next, nextnext, context):
